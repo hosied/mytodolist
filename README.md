@@ -48,3 +48,7 @@ I used Claude, an AI assistant, during this project. Here is where:
 What I did myself: I set the requirements, ran and tested the app on the Android emulator, compared two different designs for the second screen and chose one, asked for changes when something didn't match the brief, and went through the logic file by file until I understood it.
 
 Why: this is my first Flutter app. Using AI let me see a working example of each idea from class and ask questions about it. I focused my own time on understanding the app's logic: how the list changes, how data moves between the two screens, and why setState is needed.
+
+
+https://github.com/hosied/mytodolist
+
