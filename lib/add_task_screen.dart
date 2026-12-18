@@ -3,14 +3,18 @@ import 'package:flutter/material.dart';
 import 'task.dart';
 
 // Screen 2, with two modes:
-// - Add mode (opened with +): a form with Title, Description and Save.
-// - Details mode (opened by tapping a task): shows that task's details.
+// - Add mode (opened with +): an empty form.
+// - Edit mode (opened by tapping a task): the same form, filled in with
+//   that task, so you can read its description and change it.
 // It is Stateful because it owns TextEditingControllers,
 // which must be created once and cleaned up when the screen closes.
 class AddTaskScreen extends StatefulWidget {
   const AddTaskScreen({super.key, this.task});
 
-  // The task to show. null means "add mode": there is no task yet.
+  // The route name used with Navigator.pushNamed (see main.dart).
+  static const routeName = '/task';
+
+  // The task to edit. null means "add mode": there is no task yet.
   final Task? task;
 
   // Creates the State object that holds the controllers.
@@ -20,9 +24,24 @@ class AddTaskScreen extends StatefulWidget {
 
 // The State object: keeps the controllers alive while the screen is open.
 class _AddTaskScreenState extends State<AddTaskScreen> {
-  // One controller per text box, to read what the user typed.
-  final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _descriptionController = TextEditingController();
+  // One controller per text box. "late" means "I'll set this in initState",
+  // because up here we can't read widget.task yet.
+  late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
+
+  // A getter: true when Screen 1 passed in a task (edit mode).
+  bool get _isEditing => widget.task != null;
+
+  // Runs once when the screen opens: fills the boxes with the task's text
+  // in edit mode. In add mode widget.task is null, so ?. gives null
+  // and the boxes start empty.
+  @override
+  void initState() {
+    super.initState();
+    _titleController = TextEditingController(text: widget.task?.title);
+    _descriptionController =
+        TextEditingController(text: widget.task?.description);
+  }
 
   // Called when the screen is closed: frees the controllers' memory.
   @override
@@ -32,7 +51,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     super.dispose();
   }
 
-  // Checks the title, then sends the new task back to the Home screen.
+  // Checks the title, then sends the task's text back to the Home screen.
   void _save() {
     // trim() removes spaces, so "   " also counts as empty.
     final title = _titleController.text.trim();
@@ -45,57 +64,21 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       return; // stop here: do not save a task without a title
     }
 
-    // The description is optional, so it may be empty.
-    final description = _descriptionController.text.trim();
-
-    // Close this screen and hand the new task back to whoever opened it.
-    Navigator.pop(context, Task(title, description));
-  }
-
-  // Picks which mode to draw: details if we were given a task, else the form.
-  @override
-  Widget build(BuildContext context) {
-    // widget.task is the task Screen 1 passed in (or null).
-    final task = widget.task;
-    if (task != null) {
-      return _buildDetails(task);
-    }
-    return _buildForm();
-  }
-
-  // Details mode: shows the task's title, status and full description.
-  Widget _buildDetails(Task task) {
-    return Scaffold(
-      // The AppBar's back arrow returns to the list.
-      appBar: AppBar(title: const Text('Task Details')),
-      // Padding adds empty space around the edges so nothing touches them.
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        // Column stacks the texts vertically, lined up on the left.
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // The title, in big text.
-            Text(task.title, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 8), // empty space
-            // Whether the task is ticked on the list.
-            Text(task.isDone ? 'Status: done' : 'Status: not done yet'),
-            const SizedBox(height: 16), // empty space
-            // The full description, or a hint if there is none.
-            Text(
-              task.description.isEmpty ? 'No description.' : task.description,
-            ),
-          ],
-        ),
-      ),
+    // Close this screen and hand the text back to whoever opened it.
+    // In edit mode, Screen 1 copies this into the existing task.
+    Navigator.pop(
+      context,
+      Task(title, _descriptionController.text.trim()),
     );
   }
 
-  // Add mode: the form with Title, Description and Save.
-  Widget _buildForm() {
+  // Draws the form. The same form is used for both modes;
+  // only the titles and button text change.
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      // The AppBar also shows a back arrow automatically.
-      appBar: AppBar(title: const Text('Add Task')),
+      // The AppBar's title depends on the mode; its back arrow returns to the list.
+      appBar: AppBar(title: Text(_isEditing ? 'Edit Task' : 'Add Task')),
       // Padding adds empty space around the edges so nothing touches them.
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -103,14 +86,13 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // The title box. autofocus opens the keyboard right away.
+            // The title box. The keyboard opens right away only in add mode,
+            // so in edit mode you can read first.
+            // (The box border comes from the theme in main.dart.)
             TextField(
               controller: _titleController,
-              autofocus: true,
-              decoration: const InputDecoration(
-                labelText: 'Title',
-                border: OutlineInputBorder(),
-              ),
+              autofocus: !_isEditing,
+              decoration: const InputDecoration(labelText: 'Title'),
             ),
             const SizedBox(height: 16), // empty space
             // The description box: 4 lines tall, for longer text.
@@ -118,13 +100,16 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               controller: _descriptionController,
               maxLines: 4,
               decoration: const InputDecoration(
-                labelText: 'Description (optional)',
-                border: OutlineInputBorder(),
+                labelText: 'Description',
+                hintText: 'Add more details about this task...',
               ),
             ),
-            const SizedBox(height: 16), // empty space
-            // The Save button.
-            ElevatedButton(onPressed: _save, child: const Text('Save')),
+            const SizedBox(height: 24), // empty space
+            // The Save button; its text depends on the mode.
+            ElevatedButton(
+              onPressed: _save,
+              child: Text(_isEditing ? 'Save Changes' : 'Save'),
+            ),
           ],
         ),
       ),

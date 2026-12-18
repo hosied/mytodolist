@@ -1,0 +1,2 @@
+# Flutter generates the android/ folder; keep it out of the language stats.
+android/** linguist-vendored

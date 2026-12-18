@@ -2,7 +2,7 @@
 class Task {
   Task(this.title, this.description);
 
-  final String title; // the short text shown in the list; never changes
-  final String description; // the longer details; may be empty
+  String title; // the short text shown in the list; can be edited
+  String description; // the longer details; may be empty; can be edited
   bool isDone = false; // changes when the checkbox is tapped
 }
