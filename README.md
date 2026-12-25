@@ -1,54 +1,58 @@
 # My To-Do List
 
-A small to-do list app for Android, made with Flutter for my mobile development course. It has two screens and uses only what comes with Flutter, with no extra packages and no database. Tasks are kept in memory, so they're gone when you close the app.
+This is a simple to-do list app for Android. I made it with Flutter for my mobile development course. It has two screens and doesn't use any extra packages or a database, so your tasks disappear when you close the app.
 
 ## What it does
 
-The first screen is the list. You can tick a task when it's done (it fades and gets crossed out), delete it with the trash icon, and bring it back with Undo if you deleted it by mistake. The sun/moon button at the top switches between light and dark mode.
+**Screen 1: the list**
+- Tick a task when it's done, and it gets crossed out.
+- Delete a task with the trash icon. If you didn't mean to, tap Undo.
+- Switch between light and dark mode with the sun/moon button.
 
-The second screen is for adding and editing. Tap + to add a new task with a title and an optional description. Tap an existing task to open the same screen already filled in, change it, and press Save Changes. A task without a title isn't saved; you get a short message instead.
+**Screen 2: add or edit**
+- Tap + to add a task with a title and, if you want, a description.
+- Tap a task to change it.
+- A task needs a title. If you leave it empty, the app tells you.
 
 ## How it works
 
-The main logic lives in the home screen. It owns the list of tasks, and every change to that list (adding, ticking, editing, deleting, undoing) happens there inside setState, so the screen redraws each time. The second screen never touches the list. It only collects the text and hands it back.
+The home screen keeps the list of tasks. Every change to the list happens there, inside `setState`, which tells Flutter to redraw the screen.
 
-Moving between the two screens uses named routes. When you tap +, the home screen opens the "/task" route and waits. When you press Save, the second screen closes itself and sends the task back, and the home screen adds it to the list. Editing works the same way, except the task is sent along when the screen opens, so the boxes start filled in. When the edited text comes back, it's copied into the same task, so it doesn't lose its tick.
+The second screen never changes the list. It takes what you typed and sends it back to the home screen.
 
-Undo works by remembering where the task was before it was deleted, then putting it back in that exact spot.
-
-For the theme, the app defines a light and a dark look from one teal color. The current mode is kept at the top of the app, and the button on the home screen flips it.
-
-For animation, rows grow in when added and shrink away when deleted, a finished task fades to grey, and switching the theme fades between the two looks.
+- **Routing:** each screen has a name. Tapping + opens `/task`, and the home screen waits for a task to come back.
+- **Editing:** this uses the same screen, but the task is sent along so the boxes are already filled in. The new text goes into the same task, so it stays ticked.
+- **Undo:** the app remembers where the task was and puts it back in the same place.
+- **Theme:** the light and dark colors both come from one teal color.
+- **Animation:** tasks slide in and out of the list, and finished ones fade to grey.
 
 ## Files
 
-- lib/main.dart: starts the app and sets up the themes and the routes
-- lib/home_screen.dart: the list screen and all the list logic
-- lib/add_task_screen.dart: the add/edit screen
-- lib/task.dart: what a task is (title, description, done or not)
-- test/widget_test.dart: an automatic test that goes through add, mark done, delete with Undo, edit, and the theme switch
+- `lib/main.dart`: starts the app and sets the themes and routes
+- `lib/home_screen.dart`: the list and most of the logic
+- `lib/add_task_screen.dart`: the add/edit screen
+- `lib/task.dart`: what a task is made of
+- `test/widget_test.dart`: tests the main features
 
-## Running it
+## How to run it
 
-Start an Android emulator or plug in a phone, then from this folder:
+Start an Android emulator or plug in a phone, then run:
 
-    flutter pub get
-    flutter run
+```
+flutter pub get
+flutter run
+```
 
-To run the test: `flutter test`
+To run the test, use `flutter test`.
 
 ## Where I used AI
 
-I used Claude, an AI assistant, during this project. Here is where:
+I used Claude, an AI assistant.
 
-- **Writing the code:** I described what the app should do, and Claude wrote the code from that, including the extra parts this assignment asked for (named routes, themes, animations, Undo and editing).
-- **Fixing problems:** when something didn't fit the brief, like a version that had lost the checkbox, Claude helped me spot it and fix it.
-- **Learning:** Claude explained each file and concept, so I could follow how the logic works.
+- **Code:** I described what I wanted, and Claude wrote the code.
+- **Fixing problems:** Claude helped me find and fix things that didn't match the assignment.
+- **Learning:** Claude explained the files and ideas I didn't understand.
 
-What I did myself: I set the requirements, ran and tested the app on the Android emulator, compared two different designs for the second screen and chose one, asked for changes when something didn't match the brief, and went through the logic file by file until I understood it.
+**What I did:** I decided what the app should do, ran and tested it on the emulator, chose between two designs for the second screen, and went through the code to understand it.
 
-Why: this is my first Flutter app. Using AI let me see a working example of each idea from class and ask questions about it. I focused my own time on understanding the app's logic: how the list changes, how data moves between the two screens, and why setState is needed.
-
-
-https://github.com/hosied/mytodolist
-
+**Why I used it:** this is my first Flutter app. Seeing a working example and asking questions about it helped me understand what we covered in class, especially how `setState` works and how data moves between two screens.
